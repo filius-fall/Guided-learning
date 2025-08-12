@@ -121,15 +121,15 @@ async def test_tool(tool_name: str, request: Request):
         params = await request.json()
 
         if tool_name == "get_last_commit_diff":
-            result = await mcp.get_tool("get_last_commit_diff").call()
+            result = await mcp.call_tool("get_last_commit_diff", {})
         elif tool_name == "precommit_and_commit":
             message = params.get("message", "Test commit")
-            result = await mcp.get_tool("precommit_and_commit").call(message=message)
+            result = await mcp.call_tool("precommit_and_commit", {"message": message})
         elif tool_name == "push_to_remote":
             remote_name = params.get("remote_name", "origin")
             branch = params.get("branch", "main")
-            result = await mcp.get_tool("push_to_remote").call(
-                remote_name=remote_name, branch=branch
+            result = await mcp.call_tool(
+                "push_to_remote", {"remote_name": remote_name, "branch": branch}
             )
         else:
             return {"success": False, "error": f"Unknown tool: {tool_name}"}

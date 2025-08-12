@@ -21,21 +21,24 @@ mcp = FastMCP("git-tools-mcp")
 
 
 @mcp.tool()
-async def get_last_commit_diff() -> str:
+def get_last_commit_diff() -> str:
     """Return diff of the latest commit."""
-    commit = repo.head.commit
-    if commit.parents:
-        diffs = commit.diff(commit.parents[0], create_patch=True)
-    else:
-        # For initial commit, diff against empty tree
-        diffs = commit.diff(
-            "4b825dc642cb6eb9a060e54bf8d69288fbee4904", create_patch=True
-        )
-    return "\n\n".join(d.diff.decode(errors="ignore") for d in diffs)
+    try:
+        commit = repo.head.commit
+        if commit.parents:
+            diffs = commit.diff(commit.parents[0], create_patch=True)
+        else:
+            # For initial commit, diff against empty tree
+            diffs = commit.diff(
+                "4b825dc642cb6eb9a060e54bf8d69288fbee4904", create_patch=True
+            )
+        return "\n\n".join(d.diff.decode(errors="ignore") for d in diffs)
+    except Exception as e:
+        return f"Error getting diff: {e}"
 
 
 @mcp.tool()
-async def precommit_and_commit(message: str) -> str:
+def precommit_and_commit(message: str) -> str:
     """Format the code with Black, stage, and commit using the message."""
     try:
         subprocess.run(["black", REPO_PATH], check=True)
@@ -47,14 +50,17 @@ async def precommit_and_commit(message: str) -> str:
 
 
 @mcp.tool()
-async def push_to_remote(remote_name: str = "origin", branch: str = "main") -> str:
+def push_to_remote(remote_name: str = "origin", branch: str = "main") -> str:
     """Push commits to a remote."""
     try:
-        result = repo.remote(remote_name).push(branch)
+        remote = repo.remote(remote_name)
+        result = remote.push(branch)
         status = "; ".join(str(r.summary) for r in result)
         return f"Pushed to {remote_name}/{branch}: {status}"
     except GitCommandError as e:
         return f"Push failed: {e}"
+    except Exception as e:
+        return f"Error: {e}"
 
 
 if __name__ == "__main__":
