@@ -64,4 +64,8 @@ def push_to_remote(remote_name: str = "origin", branch: str = "main") -> str:
 
 
 if __name__ == "__main__":
-    mcp.run()
+    import uvicorn
+
+    print("🌐 Starting MCP Tool Tester on http://localhost:8004")
+    print("Visit the URL in your browser to test your MCP tools!")
+    uvicorn.run("main:mcp", host="127.0.0.1", port=8004, reload=True)
